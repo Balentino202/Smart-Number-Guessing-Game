@@ -193,48 +193,14 @@ export default function TicTacToe() {
 
       <Background />
 
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#0a1525",
-          position: "relative",
-          zIndex: 1,
-          padding: "1rem",
-          fontFamily: "monospace",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            gap: "clamp(0.6rem, 2vw, 1.4rem)",
-            alignItems: "flex-start",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            maxWidth: 1000,
-            width: "100%",
-          }}
-        >
-          <LeftPanel
-            diff={diff}
-            setDiff={setDiff}
-            moves={moves}
-            draws={scores.draws}
-            onNew={reset}
-            onReset={resetAll}
-          />
+      {/* ── Page wrapper ── */}
+      <div className="game-outer">
 
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: "0.7rem",
-              flex: "0 0 auto",
-            }}
-          >
+        {/* ── Three-column grid (Left | Center | Right) ── */}
+        <div className="game-grid">
+
+          {/* Center column — always rendered first in DOM for focus order */}
+          <div className="game-center">
             <GlitchTitle />
             <div
               style={{
@@ -248,6 +214,7 @@ export default function TicTacToe() {
               NEURAL GRID ARENA
             </div>
 
+            {/* Player cards */}
             <div
               style={{
                 display: "flex",
@@ -292,6 +259,7 @@ export default function TicTacToe() {
               />
             </div>
 
+            {/* Status bar */}
             <div
               style={{
                 padding: "0.48rem 1.6rem",
@@ -304,7 +272,8 @@ export default function TicTacToe() {
                 fontFamily: "'Orbitron', monospace",
                 textTransform: "uppercase",
                 textShadow: `0 0 14px ${statusCol}`,
-                minWidth: 255,
+                width: "100%",
+                maxWidth: 320,
                 textAlign: "center",
                 transition: "all 0.4s",
                 boxShadow: result
@@ -316,6 +285,7 @@ export default function TicTacToe() {
               {statusTxt}
             </div>
 
+            {/* Board */}
             <div style={{ position: "relative" }}>
               <div
                 style={{
@@ -370,6 +340,7 @@ export default function TicTacToe() {
               </div>
             </div>
 
+            {/* Move counter dots */}
             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <span
                 style={{
@@ -398,7 +369,22 @@ export default function TicTacToe() {
             </div>
           </div>
 
-          <RightPanel scores={scores} log={log} />
+          {/*
+           * panels-row: transparent on desktop (display:contents),
+           * real flex row on tablet/mobile (see index.css).
+           */}
+          <div className="panels-row">
+            <LeftPanel
+              diff={diff}
+              setDiff={setDiff}
+              moves={moves}
+              draws={scores.draws}
+              onNew={reset}
+              onReset={resetAll}
+            />
+            <RightPanel scores={scores} log={log} />
+          </div>
+
         </div>
       </div>
     </>

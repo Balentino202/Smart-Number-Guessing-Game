@@ -29,6 +29,7 @@ export default function Cell({ val, idx, isWin, isNew, onClick, canClick, curP }
 
   return (
     <div
+      className="game-cell"
       onClick={onClick}
       onMouseEnter={() => canClick && setHov(true)}
       onMouseLeave={() => setHov(false)}
@@ -37,8 +38,6 @@ export default function Cell({ val, idx, isWin, isNew, onClick, canClick, curP }
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        width: "clamp(90px, 21vw, 128px)",
-        height: "clamp(90px, 21vw, 128px)",
         background: isWin
           ? val === "X" ? "rgba(255,51,153,0.12)" : "rgba(0,229,255,0.12)"
           : hov ? hColBg : "#0f1e35",

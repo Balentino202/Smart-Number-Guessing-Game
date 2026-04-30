@@ -101,3 +101,142 @@
   0%, 100% { opacity: 1; }
   50%      { opacity: 0; }
 }
+
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE LAYOUT
+   ═══════════════════════════════════════════════════ */
+
+/* Page wrapper */
+.game-outer {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a1525;
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem 1rem;
+  font-family: monospace;
+}
+
+/* ── Three-column flex container ── */
+.game-grid {
+  display: flex;
+  gap: clamp(0.6rem, 2vw, 1.4rem);
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 1000px;
+  width: 100%;
+}
+
+/* Center column (title + board + status) */
+.game-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 0 0 auto;
+  order: 2;
+  min-width: 0;
+}
+
+/*
+ * On desktop the panels-row wrapper is invisible —
+ * display:contents makes its children participate directly
+ * in the .game-grid flex context so CSS order controls
+ * the Left | Center | Right arrangement.
+ */
+.panels-row {
+  display: contents;
+}
+
+/* Side panels */
+.panel-left {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 178px;
+  flex-shrink: 0;
+}
+
+.panel-right {
+  order: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 178px;
+  flex-shrink: 0;
+}
+
+/* Board cells */
+.game-cell {
+  width: clamp(90px, 21vw, 128px);
+  height: clamp(90px, 21vw, 128px);
+}
+
+/* ── Tablet — board on top, panels side-by-side below (< 860px) ── */
+@media (max-width: 859px) {
+  .game-grid {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .game-center { order: 1; }
+
+  /* panels-row becomes a real flex row */
+  .panels-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    width: 100%;
+    max-width: 480px;
+    order: 2;
+  }
+
+  .panel-left,
+  .panel-right {
+    flex: 1;
+    width: auto;
+    min-width: 155px;
+    max-width: 230px;
+    order: unset;
+  }
+}
+
+/* ── Mobile — panels stack to single column (< 540px) ── */
+@media (max-width: 539px) {
+  .game-outer {
+    padding: 0.75rem 0.5rem;
+    align-items: flex-start;
+  }
+
+  .panels-row {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 100%;
+  }
+
+  .panel-left,
+  .panel-right {
+    max-width: none;
+  }
+
+  /* Tighten cell gap on narrow boards */
+  .game-cell {
+    width: clamp(88px, 30vw, 118px);
+    height: clamp(88px, 30vw, 118px);
+  }
+}
+
+/* ── Very small phones — shrink cells further (< 360px) ── */
+@media (max-width: 359px) {
+  .game-cell {
+    width: clamp(78px, 30vw, 100px);
+    height: clamp(78px, 30vw, 100px);
+  }
+}
