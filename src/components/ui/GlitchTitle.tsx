@@ -1,11 +1,14 @@
+import type { CSSProperties } from "react";
+
 export default function GlitchTitle() {
-  const base = {
+  const base: CSSProperties = {
     fontFamily: "'Orbitron', monospace",
     fontWeight: 900,
     fontSize: "clamp(1.5rem, 3.8vw, 2.6rem)",
     letterSpacing: "0.28em",
     textTransform: "uppercase",
   };
+
   return (
     <div style={{ position: "relative", display: "inline-block", marginBottom: 4 }}>
       <div

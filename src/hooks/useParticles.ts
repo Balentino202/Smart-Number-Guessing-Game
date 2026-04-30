@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, type RefObject } from "react";
 
 interface Particle {
   x: number;
@@ -12,7 +12,7 @@ interface Particle {
   trail: { x: number; y: number; life: number }[];
 }
 
-export default function useParticles(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
+export default function useParticles(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const pts = useRef<Particle[]>([]);
   const raf = useRef<number | null>(null);
 
@@ -43,11 +43,14 @@ export default function useParticles(canvasRef: React.RefObject<HTMLCanvasElemen
       }
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
+
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       pts.current = pts.current.filter((p) => p.life > 0);
+
       for (const p of pts.current) {
         p.trail.push({ x: p.x, y: p.y, life: p.life });
         if (p.trail.length > 6) p.trail.shift();
+
         for (let t = 0; t < p.trail.length; t++) {
           const tr = p.trail[t];
           ctx.save();

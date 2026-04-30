@@ -1,17 +1,25 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import XMark from "./XMark";
 import OMark from "./OMark";
 import { X_COLOR, O_COLOR } from "../../constants/gameConstants";
+import type { CellValue, Player } from "../../types/game";
 
 interface CellProps {
-  val: string | null;
+  val: CellValue;
   idx: number;
   isWin: boolean;
   isNew: boolean;
   onClick: () => void;
   canClick: boolean;
-  curP: string;
+  curP: Player;
 }
+
+const CORNERS: CSSProperties[] = [
+  { top: 7, left: 7 },
+  { top: 7, right: 7 },
+  { bottom: 7, left: 7 },
+  { bottom: 7, right: 7 },
+];
 
 export default function Cell({ val, idx, isWin, isNew, onClick, canClick, curP }: CellProps) {
   const [hov, setHov] = useState(false);
@@ -31,7 +39,9 @@ export default function Cell({ val, idx, isWin, isNew, onClick, canClick, curP }
         justifyContent: "center",
         width: "clamp(90px, 21vw, 128px)",
         height: "clamp(90px, 21vw, 128px)",
-        background: isWin ? (val === "X" ? "rgba(255,51,153,0.12)" : "rgba(0,229,255,0.12)") : hov ? hColBg : "#0f1e35",
+        background: isWin
+          ? val === "X" ? "rgba(255,51,153,0.12)" : "rgba(0,229,255,0.12)"
+          : hov ? hColBg : "#0f1e35",
         cursor: canClick ? "crosshair" : "default",
         transition: "background 0.22s",
         overflow: "hidden",
@@ -45,7 +55,7 @@ export default function Cell({ val, idx, isWin, isNew, onClick, canClick, curP }
         <circle cx="50%" cy="50%" r="3.5" fill="none" stroke="#00e5ff" strokeWidth="0.6" />
       </svg>
 
-      {[{ t: 7, l: 7 }, { t: 7, r: 7 }, { b: 7, l: 7 }, { b: 7, r: 7 }].map((p, i) => (
+      {CORNERS.map((pos, i) => (
         <div
           key={i}
           style={{
@@ -55,9 +65,7 @@ export default function Cell({ val, idx, isWin, isNew, onClick, canClick, curP }
             borderRadius: "50%",
             background: isWin ? col : "#2a4a7a",
             boxShadow: isWin ? `0 0 8px ${col}` : "none",
-            ...Object.fromEntries(
-              Object.entries(p).map(([k, v]) => [k === "t" ? "top" : k === "b" ? "bottom" : k === "l" ? "left" : "right", v])
-            ),
+            ...pos,
           }}
         />
       ))}

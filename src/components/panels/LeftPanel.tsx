@@ -1,4 +1,4 @@
-import { DIFFICULTY, DIFF_COLORS, Difficulty } from "../../constants/gameConstants";
+import { DIFFICULTY, DIFF_COLORS, type Difficulty } from "../../constants/gameConstants";
 import Brackets from "../ui/Brackets";
 
 interface LeftPanelProps {
@@ -10,22 +10,22 @@ interface LeftPanelProps {
   onReset: () => void;
 }
 
+const difficulties = Object.values(DIFFICULTY);
+
 export default function LeftPanel({ diff, setDiff, moves, draws, onNew, onReset }: LeftPanelProps) {
-  const diffKeys = Object.keys(DIFFICULTY) as Difficulty[];
-  
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", minWidth: 165, maxWidth: 190, flex: "0 0 auto" }}>
       <div style={{ position: "relative", border: "1px solid #1e3a5f", borderRadius: 3, padding: "0.8rem 1rem", background: "#0c1a2e", overflow: "hidden" }}>
         <Brackets color="#2a4a7a" />
         <div style={{ fontSize: "0.5rem", letterSpacing: "0.32em", color: "#3a6080", fontFamily: "'Orbitron', monospace", marginBottom: 10 }}>SYS.STATUS</div>
         {[
-          ["VERSION", "2.4.1", "#4a7aaa"],
-          ["DIFF", diff.toUpperCase(), DIFF_COLORS[diff]],
-          ["MOVES", `${moves} / 9`, "#4a7aaa"],
-          ["DRAWS", draws, "#4a7aaa"],
+          ["VERSION", "2.4.1",          "#4a7aaa"       ],
+          ["DIFF",    diff.toUpperCase(), DIFF_COLORS[diff]],
+          ["MOVES",   `${moves} / 9`,   "#4a7aaa"       ],
+          ["DRAWS",   draws,             "#4a7aaa"       ],
         ].map(([k, v, c]) => (
           <div key={k as string} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-            <span style={{ fontSize: "0.5rem", color: "#4a7aaa", letterSpacing: "0.12em" }}>{k}</span>
+            <span style={{ fontSize: "0.5rem", color: "#4a7aaa", letterSpacing: "0.12em" }}>{k as string}</span>
             <span style={{ fontSize: "0.58rem", fontFamily: "'Orbitron', monospace", color: c as string }}>{v as string | number}</span>
           </div>
         ))}
@@ -36,7 +36,7 @@ export default function LeftPanel({ diff, setDiff, moves, draws, onNew, onReset 
       <div style={{ position: "relative", border: "1px solid #1e3a5f", borderRadius: 3, padding: "0.8rem 1rem", background: "#0c1a2e" }}>
         <div style={{ fontSize: "0.5rem", letterSpacing: "0.32em", color: "#3a6080", fontFamily: "'Orbitron', monospace", marginBottom: 10 }}>DIFFICULTY</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {diffKeys.map((d) => {
+          {difficulties.map((d) => {
             const active = d === diff;
             return (
               <button

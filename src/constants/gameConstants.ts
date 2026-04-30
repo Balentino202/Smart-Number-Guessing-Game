@@ -7,13 +7,17 @@ export const WINNING_COMBOS = [
 export type Difficulty = "Easy" | "Medium" | "Hard";
 
 export const DIFFICULTY = {
-  EASY: "Easy" as Difficulty,
+  EASY:   "Easy"   as Difficulty,
   MEDIUM: "Medium" as Difficulty,
-  HARD: "Hard" as Difficulty,
+  HARD:   "Hard"   as Difficulty,
 };
 
-export const DIFF_COLORS: Record<Difficulty, string> = { Easy: "#39ff14", Medium: "#ffb700", Hard: "#ff3399" };
+export const DIFF_COLORS: Record<Difficulty, string> = {
+  Easy:   "#39ff14",
+  Medium: "#ffb700",
+  Hard:   "#ff3399",
+};
 
 export const X_COLOR = "#ff3399";
 export const O_COLOR = "#00e5ff";
-export const EMPTY: null = null;
+export const EMPTY   = "" as const;

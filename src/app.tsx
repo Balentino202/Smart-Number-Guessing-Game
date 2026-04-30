@@ -5,8 +5,7 @@ import {
   useRef,
 } from "react";
 
-import { KEYFRAMES } from "./styles/keyframes";
-import HexGrid from "./components/ui/HexGrid";
+import Background from "./components/ui/Background";
 import Brackets from "./components/ui/Brackets";
 import GlitchTitle from "./components/ui/GlitchTitle";
 import PlayerCard from "./components/game/PlayerCard";
@@ -21,53 +20,39 @@ import {
   X_COLOR,
   O_COLOR,
   EMPTY,
+  type Difficulty,
 } from "./constants/gameConstants";
 
 import { checkWinner } from "./utils/gameLogic";
 import { getAIMove } from "./utils/aiEngine";
 import { calcScore } from "./utils/scoring";
 
-import type {
-  Symbol,
-  Player,
-  Result,
-  LogEntry,
-  Difficulty,
-} from "./types/game";
-
-/* ------------------------------------------------------------------ */
+import type { CellValue, Player, Result, LogEntry } from "./types/game";
 
 export default function TicTacToe() {
-  /* ---------------------- BASIC GAME STATE ----------------------- */
-  const [board, setBoard] = useState<Symbol[]>(Array(9).fill(EMPTY));
+  const [board, setBoard] = useState<CellValue[]>(Array(9).fill(EMPTY));
   const [curP, setCurP] = useState<Player>("X");
   const [diff, setDiff] = useState<Difficulty>(DIFFICULTY.MEDIUM);
   const [result, setResult] = useState<Result | null>(null);
   const [wCombo, setWCombo] = useState<number[]>([]);
   const [scores, setScores] = useState({ player: 0, ai: 0, draws: 0 });
-  const [moves, setMoves] = useState<number>(0);
+  const [moves, setMoves] = useState(0);
   const [animated, setAnimated] = useState<Set<number>>(new Set());
-  const [thinking, setThinking] = useState<boolean>(false);
-  const [log, setLog] = useState<LogEntry[]>([
-    { msg: "── SYSTEM ONLINE ──", id: 0 },
-  ]);
+  const [thinking, setThinking] = useState(false);
+  const [log, setLog] = useState<LogEntry[]>([{ msg: "── SYSTEM ONLINE ──", id: 0 }]);
   const [lastGain, setLastGain] = useState<string | null>(null);
 
-  /* ------------------------ REFS ------------------------------- */
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const boardRef = useRef<HTMLDivElement | null>(null);
 
   const spawnPts = useParticles(canvasRef);
 
-  /* ---------------------- LOG HELPER --------------------------- */
   const addLog = useCallback(
-    (msg: string) =>
-      setLog((l) => [{ msg, id: Date.now() }, ...l].slice(0, 8)),
+    (msg: string) => setLog((l) => [{ msg, id: Date.now() }, ...l].slice(0, 8)),
     []
   );
 
-  /* ---------------------- PARTICLE CALLBACK -------------------- */
   const fireParticles = useCallback(
     (combo: number[], winner: Player) => {
       const cv = canvasRef.current;
@@ -90,11 +75,10 @@ export default function TicTacToe() {
     [spawnPts]
   );
 
-  /* ---------------------- RESULT PROCESSOR -------------------- */
   const processResult = useCallback(
-    (nb: Symbol[], _player: Player, mc: number): boolean => {
+    (nb: CellValue[], mc: number): boolean => {
       const r = checkWinner(nb);
-      if (!r) return false; // no win/draw yet
+      if (!r) return false;
 
       setResult(r);
       setWCombo(r.combo);
@@ -111,7 +95,6 @@ export default function TicTacToe() {
         setLastGain(null);
         addLog(`▶ AI WINS [${diff.toUpperCase()}] — ${mc} MOVES`);
       } else {
-        // draw
         setScores((s) => ({ ...s, draws: s.draws + 1 }));
         setLastGain(null);
         addLog("▶ DRAW — GRID STALEMATE");
@@ -122,12 +105,11 @@ export default function TicTacToe() {
     [diff, fireParticles, addLog]
   );
 
-  /* ---------------------- PLAYER CLICK ------------------------ */
   const handleClick = useCallback(
     (idx: number) => {
       if (board[idx] || result || curP !== "X" || thinking) return;
 
-      const nb = [...board];
+      const nb = [...board] as CellValue[];
       nb[idx] = "X";
       const nm = moves + 1;
 
@@ -136,28 +118,16 @@ export default function TicTacToe() {
       setMoves(nm);
       addLog(`▶ YOU → [${idx}] MOVE ${nm}`);
 
-      // No win yet → let the AI think
-      if (!processResult(nb, "X", nm)) {
+      if (!processResult(nb, nm)) {
         setCurP("O");
         setThinking(true);
 
-        const delay =
-          diff === DIFFICULTY.EASY
-            ? 420
-            : diff === DIFFICULTY.MEDIUM
-            ? 700
-            : 980;
+        const delay = diff === DIFFICULTY.EASY ? 420 : diff === DIFFICULTY.MEDIUM ? 700 : 980;
 
         timerRef.current = setTimeout(() => {
-          // -------------------------------------------------
-          //   AI MOVE – we are using the 2‑argument version of
-          //   getAIMove (board, difficulty). If your helper
-          //   expects 4 args, replace the call with:
-          //   getAIMove(nb, diff, "O", "X")
-          // -------------------------------------------------
           const aim = getAIMove(nb, diff);
           if (aim !== -1) {
-            const ab = [...nb];
+            const ab = [...nb] as CellValue[];
             ab[aim] = "O";
             const am = nm + 1;
 
@@ -165,8 +135,7 @@ export default function TicTacToe() {
             setBoard(ab);
             setMoves(am);
             addLog(`▶ AI → [${aim}] MOVE ${am}`);
-
-            processResult(ab, "O", am);
+            processResult(ab, am);
           }
 
           setCurP("X");
@@ -174,21 +143,11 @@ export default function TicTacToe() {
         }, delay);
       }
     },
-    [
-      board,
-      result,
-      curP,
-      thinking,
-      moves,
-      diff,
-      processResult,
-      addLog,
-    ]
+    [board, result, curP, thinking, moves, diff, processResult, addLog]
   );
 
-  /* ---------------------- RESET LOGIC ------------------------ */
   const reset = useCallback(() => {
-    clearTimeout(timerRef.current as number);
+    if (timerRef.current) clearTimeout(timerRef.current);
     setBoard(Array(9).fill(EMPTY));
     setCurP("X");
     setResult(null);
@@ -206,43 +165,22 @@ export default function TicTacToe() {
     setLog([{ msg: "── FULL RESET ──", id: Date.now() }]);
   }, [reset]);
 
-  /* ---------------------- CLEANUP ---------------------------- */
-  useEffect(() => () => clearTimeout(timerRef.current as number), []);
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  /* ---------------------- UI HELPERS -------------------------- */
-  const statusCol: string = result
-    ? result.winner === "X"
-      ? X_COLOR
-      : result.winner === "O"
-      ? O_COLOR
-      : "#39ff14"
-    : thinking
-    ? O_COLOR
-    : curP === "X"
-    ? X_COLOR
-    : O_COLOR;
+  const statusCol = result
+    ? result.winner === "X" ? X_COLOR : result.winner === "O" ? O_COLOR : "#39ff14"
+    : thinking ? O_COLOR : curP === "X" ? X_COLOR : O_COLOR;
 
-  const statusTxt: string = result
-    ? result.winner === "X"
-      ? `YOU WIN ${lastGain ?? ""}`
-      : result.winner === "O"
-      ? "AI WINS"
-      : "DRAW"
-    : thinking
-    ? "AI PROCESSING"
-    : "PLAYER MOVE";
+  const statusTxt = result
+    ? result.winner === "X" ? `YOU WIN ${lastGain ?? ""}` : result.winner === "O" ? "AI WINS" : "DRAW"
+    : thinking ? "AI PROCESSING" : "PLAYER MOVE";
 
-  /* ---------------------- RENDER ----------------------------- */
   return (
     <>
-      {/* Global keyframe block – we keep it inline for a quick demo */}
-      <style>{KEYFRAMES}</style>
-
-      {/* ------------------------ CANVAS -------------------------- */}
       <canvas
         ref={canvasRef}
-        width={typeof window !== "undefined" ? window.innerWidth : 1200}
-        height={typeof window !== "undefined" ? window.innerHeight : 800}
+        width={window.innerWidth}
+        height={window.innerHeight}
         style={{
           position: "fixed",
           inset: 0,
@@ -253,62 +191,8 @@ export default function TicTacToe() {
         }}
       />
 
-      {/* ----------------------- BACKGROUND EFFECTS -------------- */}
-      <HexGrid />
+      <Background />
 
-      <div
-        style={{
-          position: "fixed",
-          top: "8%",
-          left: "4%",
-          width: 280,
-          height: 280,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(255,51,153,0.1), transparent 70%)",
-          pointerEvents: "none",
-          zIndex: 0,
-          filter: "blur(36px)",
-        }}
-      />
-      <div
-        style={{
-          position: "fixed",
-          bottom: "8%",
-          right: "4%",
-          width: 280,
-          height: 280,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(0,229,255,0.1), transparent 70%)",
-          pointerEvents: "none",
-          zIndex: 0,
-          filter: "blur(36px)",
-        }}
-      />
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 150,
-          backgroundImage:
-            "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.055) 2px, rgba(0,0,0,0.055) 4px)",
-          animation: "crtScroll 6s linear infinite",
-        }}
-      />
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 151,
-          background:
-            "radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.6) 100%)",
-        }}
-      />
-
-      {/* ------------------------ MAIN UI ------------------------ */}
       <div
         style={{
           minHeight: "100vh",
@@ -333,7 +217,6 @@ export default function TicTacToe() {
             width: "100%",
           }}
         >
-          {/* LEFT PANEL – controls, stats, reset */}
           <LeftPanel
             diff={diff}
             setDiff={setDiff}
@@ -343,7 +226,6 @@ export default function TicTacToe() {
             onReset={resetAll}
           />
 
-          {/* CENTER – board & title */}
           <div
             style={{
               display: "flex",
@@ -366,7 +248,6 @@ export default function TicTacToe() {
               NEURAL GRID ARENA
             </div>
 
-            {/* PLAYER CARDS */}
             <div
               style={{
                 display: "flex",
@@ -383,14 +264,7 @@ export default function TicTacToe() {
                 isActive={!result && curP === "X" && !thinking}
                 showThink={false}
               />
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 3,
-                }}
-              >
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
                 <span
                   style={{
                     fontFamily: "'Orbitron', monospace",
@@ -405,21 +279,19 @@ export default function TicTacToe() {
                   style={{
                     width: 1,
                     height: 24,
-                    background:
-                      "linear-gradient(to bottom, transparent, #1e3a5f, transparent)",
+                    background: "linear-gradient(to bottom, transparent, #1e3a5f, transparent)",
                   }}
                 />
               </div>
               <PlayerCard
                 sym="O"
-                label={thinking ? "AI OPP" : "AI OPP"}
+                label="AI OPP"
                 score={scores.ai}
                 isActive={!result && (curP === "O" || thinking)}
                 showThink={thinking}
               />
             </div>
 
-            {/* STATUS BAR */}
             <div
               style={{
                 padding: "0.48rem 1.6rem",
@@ -444,15 +316,13 @@ export default function TicTacToe() {
               {statusTxt}
             </div>
 
-            {/* BOARD CONTAINER (with glow border) */}
             <div style={{ position: "relative" }}>
               <div
                 style={{
                   position: "absolute",
                   inset: -2,
                   borderRadius: 4,
-                  background:
-                    "linear-gradient(135deg, #ff339966, #bf5fff44, #00e5ff66)",
+                  background: "linear-gradient(135deg, #ff339966, #bf5fff44, #00e5ff66)",
                   animation: "borderGlow 3s ease-in-out infinite",
                   zIndex: -1,
                 }}
@@ -500,7 +370,6 @@ export default function TicTacToe() {
               </div>
             </div>
 
-            {/* MOVE COUNTER (little dots under the board) */}
             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <span
                 style={{
@@ -513,7 +382,7 @@ export default function TicTacToe() {
               >
                 MOVE
               </span>
-              {Array.from({ length: 9 }).map((_, i) => (
+              {Array.from({ length: 9 }, (_, i) => (
                 <div
                   key={i}
                   style={{
@@ -521,25 +390,14 @@ export default function TicTacToe() {
                     height: 6,
                     borderRadius: "50%",
                     transition: "all 0.3s",
-                    background:
-                      i < moves
-                        ? i % 2 === 0
-                          ? X_COLOR
-                          : O_COLOR
-                        : "#1e3a5f",
-                    boxShadow:
-                      i < moves
-                        ? i % 2 === 0
-                          ? `0 0 6px ${X_COLOR}`
-                          : `0 0 6px ${O_COLOR}`
-                        : "none",
+                    background: i < moves ? (i % 2 === 0 ? X_COLOR : O_COLOR) : "#1e3a5f",
+                    boxShadow: i < moves ? `0 0 6px ${i % 2 === 0 ? X_COLOR : O_COLOR}` : "none",
                   }}
                 />
               ))}
             </div>
           </div>
 
-          {/* RIGHT PANEL – score table & log */}
           <RightPanel scores={scores} log={log} />
         </div>
       </div>
